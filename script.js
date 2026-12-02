@@ -5,6 +5,7 @@ const STORAGE_PREFIX = 'connections-monthly-progress-v10';
 const CATEGORY_REUSE_GAP_MONTHS = 6;
 const ANSWER_VARIETY_LOOKBACK_MONTHS = 36;
 const ROTATION_START = new Date(2026, 0, 1);
+const MAX_PEOPLE_CATEGORIES_PER_MONTH = 6;
 
 const puzzleEl = document.getElementById('puzzle');
 const resetDateEl = document.getElementById('resetDate');
@@ -286,6 +287,10 @@ function getCategoryPriority(category, previousAnswersByTheme, recentAnswers) {
 
 function addCategoryToSelection(category, selected, usedAnswers, usedFamilies, allowSharedAnswers = false) {
   if (selected.length >= monthlyCategoryCount || selected.includes(category)) return;
+  if (isPeopleCategory(category.title)
+    && selected.filter(selectedCategory => isPeopleCategory(selectedCategory.title)).length >= MAX_PEOPLE_CATEGORIES_PER_MONTH) {
+    return;
+  }
 
   const familyTitle = getAnswerVariationKey(category.title);
   if (usedFamilies.has(familyTitle)) return;
@@ -298,6 +303,10 @@ function addCategoryToSelection(category, selected, usedAnswers, usedFamilies, a
   selected.push(category);
   usedFamilies.add(familyTitle);
   normalizedItems.forEach(item => usedAnswers.add(item));
+}
+
+function isPeopleCategory(title) {
+  return /(?:actors?|actresses|singers?|rappers?|comedians?|reality tv stars|housewives|authors?|poets?|painters?|scientists?|mathematicians?|physicists?|astronauts?|explorers?|philosophers?|fashion designers|classical composers|movie directors|cricketers|pitchers|quarterbacks|running backs|wide receivers|tennis players)/i.test(title);
 }
 
 function createBoardGroups() {
