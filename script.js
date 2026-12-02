@@ -314,7 +314,7 @@ function createBoardGroups() {
     id: `${category.id}-${index}`,
     categoryId: category.id,
     categoryTitle: category.title,
-    items: [cleanAnswerLabel(item)],
+    items: [getTileAnswer(category, item)],
     customName: '',
     solved: false
   })));
@@ -325,6 +325,16 @@ function cleanAnswerLabel(value) {
     .replace(/\s*\([^)]*\)/g, '')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function getTileAnswer(category, value) {
+  const answer = cleanAnswerLabel(value);
+
+  if (!/^(?:cities|world capitals|us cities|canadian cities|european cities|islands)/i.test(category.title)) {
+    return answer;
+  }
+
+  return answer.replace(/,\s+(?:[^,]+,\s+)?(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|Canada|France|Australia|India)$/i, '');
 }
 
 function normalizeAnswer(value) {
