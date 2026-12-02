@@ -156,11 +156,16 @@ function isBeforeRotationStart(date) {
 
 function isPlayableCategory(category) {
   return Boolean(category
+    && (category.playable === true || isFamiliarExpansionCategory(category.title))
     && isEnglishAnswerLabel(category.title)
     && Array.isArray(category.items)
     && category.items.length === answersPerCategory
     && new Set(category.items.map(item => normalizeAnswer(cleanAnswerLabel(item)))).size === answersPerCategory
     && category.items.every(isEnglishAnswerLabel));
+}
+
+function isFamiliarExpansionCategory(title) {
+  return /(?:films|cities in|islands of|birds of|mammals of|trees of|garden plants|spices|herbs|cheeses|cuisine|desserts|programming languages|minerals|gemstones|languages of india|board games|marvel comics characters|dc comics superheroes|male film actors|film actresses|male television actors|television actresses|male singers|women singers|rock singers|women pop singers|american rappers|stand-up comedians)/i.test(title);
 }
 
 function isEnglishAnswerLabel(value) {
@@ -282,7 +287,7 @@ function getCategoryPriority(category, previousAnswersByTheme, recentAnswers) {
 function addCategoryToSelection(category, selected, usedAnswers, usedFamilies, allowSharedAnswers = false) {
   if (selected.length >= monthlyCategoryCount || selected.includes(category)) return;
 
-  const familyTitle = getCategoryRotationTheme(category.title);
+  const familyTitle = getAnswerVariationKey(category.title);
   if (usedFamilies.has(familyTitle)) return;
 
   const normalizedItems = category.items.map(item => normalizeAnswer(cleanAnswerLabel(item)));
@@ -318,7 +323,10 @@ function normalizeAnswer(value) {
 }
 
 function getCategoryDisplayTitle(title) {
-  return String(title).trim();
+  return String(title)
+    .replace(/:\s*(\d+)$/, ' — Collection $1')
+    .replace(/\s+Set\s+(\d+)$/i, ' — Set $1')
+    .trim();
 }
 
 function getCategoryRotationTheme(title) {
