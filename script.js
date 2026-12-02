@@ -155,8 +155,21 @@ function isBeforeRotationStart(date) {
 }
 
 function isPlayableCategory(category) {
-  return Boolean(category && category.title && Array.isArray(category.items)
-    && category.items.length === answersPerCategory);
+  return Boolean(category
+    && isEnglishAnswerLabel(category.title)
+    && Array.isArray(category.items)
+    && category.items.length === answersPerCategory
+    && new Set(category.items.map(item => normalizeAnswer(cleanAnswerLabel(item)))).size === answersPerCategory
+    && category.items.every(isEnglishAnswerLabel));
+}
+
+function isEnglishAnswerLabel(value) {
+  const label = cleanAnswerLabel(value);
+
+  return label.length > 0
+    && /\p{L}/u.test(label)
+    && /^[\p{L}\p{N}][\p{L}\p{N}\s.'’&()+,/:-]*$/u.test(label)
+    && !/^(?:n\/?a|none|unknown|tbd|null)$/i.test(label);
 }
 
 function getCategoriesFromPreviousMonths(date, months) {
